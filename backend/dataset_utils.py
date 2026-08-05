@@ -8,7 +8,11 @@ from datasets import load_dataset, Dataset, DatasetDict
 
 
 def prepare_dataset(
-    ds_name: str, n_samples: int, tok: PreTrainedTokenizerBase, seq_max_length: int
+    ds_name: str,
+    n_samples: int,
+    tok: PreTrainedTokenizerBase,
+    seq_max_length: int,
+    text_column: str = "text",
 ) -> Tuple[Dataset, Dataset, int]:
     """
     Load and tokenize dataset from HuggingFace
@@ -18,6 +22,7 @@ def prepare_dataset(
         n_samples: Number of samples to load
         tok: Tokenizer to use
         seq_max_length: Maximum sequence length
+        text_column: Name of the column holding the text to tokenize
 
     Returns:
         Tuple of (train_dataset, eval_dataset, total_samples)
@@ -25,10 +30,17 @@ def prepare_dataset(
     # Load dataset
     dataset = load_dataset(ds_name, split=f"train[:{n_samples}]")
 
+    # Fail early with a clear message if the text column is missing
+    if hasattr(dataset, "column_names") and text_column not in dataset.column_names:
+        raise KeyError(
+            f"Column '{text_column}' not found in dataset '{ds_name}'. "
+            f"Available columns: {dataset.column_names}"
+        )
+
     def tokenize_function(examples: Dict[str, Any]) -> Union[Dict[str, Any], Any]:
         """Tokenize a batch of examples"""
         return tok(
-            examples["text"],
+            examples[text_column],
             truncation=True,
             max_length=seq_max_length,
             padding="max_length",

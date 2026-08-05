@@ -54,10 +54,12 @@ def load_model_and_tokenizer(
     if loaded_tokenizer.pad_token is None:
         loaded_tokenizer.pad_token = loaded_tokenizer.eos_token
 
-    # Load model
+    # Load model. MPS/CPU are unstable in fp16 (kernel issues), so use fp32
+    # there for training stability; keep fp16 only on CUDA where it's safe.
+    load_dtype = torch.float16 if target_device.type == "cuda" else torch.float32
     loaded_model = AutoModelForCausalLM.from_pretrained(
         model_id,
-        torch_dtype=torch.float16,
+        torch_dtype=load_dtype,
         device_map={"": target_device},
         trust_remote_code=True,
     )

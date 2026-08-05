@@ -1,5 +1,4 @@
 accelerate
-bitsandbytes
 black
 datasets
 ipykernel

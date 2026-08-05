@@ -2,9 +2,11 @@
 Training utilities and configuration
 """
 
+from typing import List, Optional
 from transformers import (
     TrainingArguments,
     Trainer,
+    TrainerCallback,
     DataCollatorForLanguageModeling,
     PreTrainedTokenizerBase,
 )
@@ -71,6 +73,7 @@ def create_trainer(
     train_dataset: Dataset,
     eval_dataset: Dataset,
     training_args: TrainingArguments,
+    callbacks: Optional[List[TrainerCallback]] = None,
 ) -> Trainer:
     """
     Create a Trainer instance
@@ -81,6 +84,7 @@ def create_trainer(
         train_dataset: Training dataset
         eval_dataset: Evaluation dataset
         training_args: Training arguments
+        callbacks: Optional list of TrainerCallbacks (e.g. progress reporting)
 
     Returns:
         Trainer instance
@@ -95,4 +99,5 @@ def create_trainer(
         train_dataset=train_dataset,
         eval_dataset=eval_dataset,
         data_collator=data_collator,
+        callbacks=callbacks,
     )

@@ -15,6 +15,7 @@ from backend import (
     create_trainer,
     plot_training_metrics,
 )
+from .callbacks import StreamlitProgressCallback
 
 
 def render_setup_tab(
@@ -100,8 +101,9 @@ def render_setup_tab(
         if dataset_selection_type == "Preset":
             dataset_name = st.selectbox(
                 "Select dataset",
-                ["imdb", "wikitext-2-raw-v1", "tiny_shakespeare"],
-                help="IMDB: movie reviews, WikiText: Wikipedia text",
+                ["imdb", "ag_news", "rotten_tomatoes"],
+                help="IMDB: movie reviews, AG News: news articles, "
+                "Rotten Tomatoes: short film reviews (all use the 'text' column)",
                 key="dataset_name_preset",
             )
         else:
@@ -112,6 +114,13 @@ def render_setup_tab(
                 placeholder="username/dataset-name or dataset-name",
                 key="dataset_name_custom",
             )
+
+        text_column = st.text_input(
+            "Text column",
+            value="text",
+            help="Name of the dataset column to train on (e.g. 'text', 'sentence')",
+            key="widget_text_column",
+        )
 
         num_samples = st.slider(
             "Number of samples",
@@ -135,6 +144,7 @@ def render_setup_tab(
 
         # Save to session state
         st.session_state.dataset_name = dataset_name
+        st.session_state.text_column = text_column
         st.session_state.num_samples = num_samples
         st.session_state.max_length = max_length
 
@@ -145,6 +155,7 @@ def render_setup_tab(
                 st.warning("⚠️ Load the model first!")
             else:
                 dataset_name = st.session_state.get("dataset_name", "")
+                text_column = st.session_state.get("text_column", "text")
                 num_samples = st.session_state.get("num_samples", 1000)
                 max_length = st.session_state.get("max_length", 512)
 
@@ -158,6 +169,7 @@ def render_setup_tab(
                                 num_samples,
                                 st.session_state.tokenizer,
                                 max_length,
+                                text_column,
                             )
                             st.session_state.train_dataset = train_ds
                             st.session_state.eval_dataset = eval_ds
@@ -361,6 +373,17 @@ def render_training_tab() -> None:
                     learning_rate=learning_rate,
                 )
 
+                # Live progress placeholders (updated during training by the
+                # callback below)
+                progress_bar = st.progress(0.0)
+                status_text = st.empty()
+                chart_area = st.empty()
+                status_text.text("🔄 Training in progress...")
+
+                progress_callback = StreamlitProgressCallback(
+                    progress_bar, status_text, chart_area
+                )
+
                 # Create trainer
                 trainer = create_trainer(
                     model=st.session_state.model,
@@ -368,19 +391,14 @@ def render_training_tab() -> None:
                     train_dataset=st.session_state.train_dataset,
                     eval_dataset=st.session_state.eval_dataset,
                     training_args=training_args,
+                    callbacks=[progress_callback],
                 )
 
                 st.session_state.trainer = trainer
 
-                # Training
-                progress_bar = st.progress(0)
-                status_text = st.empty()
-
-                status_text.text("🔄 Training in progress...")
-
                 train_result = trainer.train()
 
-                progress_bar.progress(100)
+                progress_bar.progress(1.0)
                 status_text.text("✅ Training completed!")
 
                 st.session_state.training_complete = True
@@ -626,7 +644,7 @@ def render_export_tab() -> None:
                             language="python",
                         )
 
-                except Exception as e:
+                except (ValueError, RuntimeError, OSError) as e:
                     st.error(f"❌ Error: {str(e)}")
 
         # Merge and save full model
@@ -673,7 +691,7 @@ def render_export_tab() -> None:
                             language="python",
                         )
 
-                except Exception as e:
+                except (ValueError, RuntimeError, OSError) as e:
                     st.error(f"❌ Error: {str(e)}")
 
         st.divider()
