@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lora-fine-tuning-studio"
+version = "0.1.0"
+description = "Fine-tune LLMs with LoRA on Apple Silicon (MPS) via a Streamlit UI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Asharam Khatik" }]
+keywords = ["lora", "peft", "fine-tuning", "llm", "apple-silicon", "mps", "streamlit"]
+
+dependencies = [
+    "streamlit",
+    "torch",
+    "transformers",
+    "peft",
+    "datasets",
+    "trl",
+    "accelerate",
+    "plotly",
+    "scipy",
+    "matplotlib",
+    "python-dotenv",
+    "watchdog",
+]
+
+[project.optional-dependencies]
+dev = ["pylint", "black", "ipykernel"]
+
+[tool.setuptools]
+packages = ["lora_studio", "lora_studio.core", "lora_studio.ui", "lora_studio.ui.tabs"]
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]

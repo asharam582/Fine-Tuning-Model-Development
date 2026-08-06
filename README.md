@@ -1,194 +1,161 @@
+# 🚀 LoRA Fine-Tuning Studio
 
-# LoRA Fine‑Tuning on Apple Silicon (MPS)
+[![CI](https://github.com/asharam582/Fine-Tuning-Model-Development/actions/workflows/ci.yml/badge.svg)](https://github.com/asharam582/Fine-Tuning-Model-Development/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 
-Fine-tune and run Large Language Models (LLMs) locally on Mac (M1/M2/M3) using [LoRA](https://arxiv.org/abs/2106.09685) adapters and Apple's MPS backend. This repository provides:
+A no-code **Streamlit studio for fine-tuning Large Language Models with
+[LoRA](https://arxiv.org/abs/2106.09685)** on Apple Silicon (M-series) using the
+**MPS** backend — train, test, and export adapters without leaving your browser.
 
-- 🚀 **Interactive Streamlit UI** for easy, no-code fine-tuning with real-time monitoring
-- 📒 A well-documented notebook for programmatic fine-tuning
-- 🧪 Minimal benchmark and testing helpers
-- 📝 Ready-to-use code snippets for saving, loading, inference, and merging LoRA adapters
-
-If you find this useful, please ⭐ star the repo!
+> Fine-tune a 1–4B model on your Mac, save a few-MB adapter, and run it locally.
+> No NVIDIA GPU required.
 
 ---
 
-## Overview
+## ✨ Features
 
-This project enables fast, memory-efficient LLM fine-tuning on Apple Silicon Macs without NVIDIA GPUs. LoRA adapters allow you to train and save only a few MB of parameters, making experimentation accessible and reproducible.
+- 🎯 **Guided 4-step workflow** — Setup → Training → Testing → Export
+- 📊 **Live training metrics** — watch the loss curve build in real time
+- ⚙️ **Interactive LoRA config** — rank, alpha, dropout with sensible defaults
+- 🧠 **Preset or custom models & datasets** — bring any HuggingFace repo
+- 💾 **Flexible export** — save a lightweight adapter *or* a merged full model
+- 🍎 **Apple MPS-aware** — device detection + FP32 stability handled for you
 
+---
 
-## Why Use This Repo?
-- 🚀 Fast iteration on Mac without NVIDIA GPUs
-- 🎨 User-friendly Streamlit interface (no coding required!)
-- 💾 Minimal memory footprint via LoRA
-- 🔁 Clear, reproducible steps adaptable to your own datasets and models
+## 🏗️ Architecture
 
+A strict **UI / core split**: the `core` layer holds all ML logic and never
+imports Streamlit, so it is reusable from a notebook, a CLI, or tests.
 
-## Requirements
-- macOS 12.3+ (recommended: 13+)
-- Python 3.10+
-- Apple Silicon (M1/M2/M3) with MPS
-- Packages: [transformers](https://github.com/huggingface/transformers), [datasets](https://github.com/huggingface/datasets), [peft](https://github.com/huggingface/peft), [accelerate](https://github.com/huggingface/accelerate), [trl](https://github.com/huggingface/trl), [torch](https://pytorch.org/), [streamlit](https://streamlit.io/)
-
-
-## Installation
-Using a virtual environment is recommended (`uv` or `venv`).
-
-```bash
-# Create and activate a venv
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
+```
+                         app.py  (entry point)
+                            │
+                    lora_studio.ui
+              (Streamlit: sidebar, tabs, callbacks)
+                            │  calls
+                    lora_studio.core
+        (model · dataset · lora · training · visualization)
+                            │
+      HuggingFace stack: transformers · peft · datasets · trl · torch (MPS)
 ```
 
-**Note:** If the base model is gated (e.g., Llama), log in:
+| Layer | Package | Responsibility |
+|-------|---------|----------------|
+| UI | `lora_studio/ui/` | Streamlit widgets, session state, live callbacks |
+| Core | `lora_studio/core/` | Model loading, tokenization, LoRA, training, plots |
+| Config | `lora_studio/config.py` | Presets and default hyperparameters, centralized |
+
+---
+
+## 📁 Project structure
+
+```
+.
+├── app.py                       # Streamlit entry point
+├── lora_studio/
+│   ├── config.py                # presets & default hyperparameters
+│   ├── core/                    # UI-agnostic ML logic
+│   │   ├── model.py             # device detection + model/tokenizer loading
+│   │   ├── dataset.py           # load + tokenize + train/eval split
+│   │   ├── lora.py              # target-module discovery, LoRA config/apply
+│   │   ├── training.py          # TrainingArguments + Trainer factory
+│   │   └── visualization.py     # Plotly loss curves
+│   └── ui/                      # Streamlit layer
+│       ├── state.py             # session-state init
+│       ├── sidebar.py           # device/system info
+│       ├── callbacks.py         # live-metrics TrainerCallback
+│       └── tabs/                # one module per workflow step
+│           ├── setup.py
+│           ├── training.py
+│           ├── testing.py
+│           └── export.py
+├── notebooks/mps-lora.ipynb     # programmatic workflow
+├── pyproject.toml               # package metadata + dependencies
+└── docs/learning-notes/         # deep-dive notes on the design & roadmap
+```
+
+---
+
+## 🚀 Quickstart
+
+**Requirements:** macOS 13+ · Python 3.10+ · Apple Silicon (M1 or newer) with MPS.
 
 ```bash
-pip install huggingface_hub
+# 1. Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+
+# 2. Install dependencies
+pip install -r requirements.txt  # or: pip install -e ".[dev]"
+
+# 3. Launch the app
+streamlit run app.py             # or: make run
+```
+
+Gated models (e.g. Llama) need a HuggingFace login first:
+
+```bash
 huggingface-cli login
 ```
 
-
-## Quickstart (Streamlit UI) 🎨
-
-The easiest way to fine-tune models is using the interactive Streamlit interface:
-
-```bash
-streamlit run app.py
-```
-
-Or use the Makefile:
-
-```bash
-make run
-```
-
-The web interface will open automatically in your browser. From there you can:
-
-1. **Setup Tab**: Configure model, dataset, and LoRA parameters, then load and apply LoRA
-2. **Training Tab**: Start training with real-time progress monitoring
-3. **Testing Tab**: Test your fine-tuned model with custom prompts
-4. **Export Tab**: Save LoRA adapters or merge them into a full model
-
-**Features:**
-- 🎯 Preset models (Llama 3.2 1B/3B) or custom HuggingFace models
-- 📊 Preset datasets (IMDB, WikiText) or custom datasets
-- ⚙️ Interactive LoRA configuration (rank, alpha, dropout)
-- 📈 Real-time training metrics and visualization
-- 🧪 Live testing with adjustable generation parameters
-- 💾 Export options: LoRA adapters (few MB) or merged models
-
-
-## Quickstart (Notebook)
-1. Open `notebooks/mps-lora.ipynb` in Jupyter or VS Code.
-2. Set `model_name` (default: `meta-llama/Llama-3.2-1B-Instruct`).
-3. Run cells in order:
-    - Device check
-    - Load model/tokenizer
-    - Configure LoRA
-    - Prepare dataset
-    - Train
-    - Save
-    - Test
-    - Merge (optional)
-
-
-## Inference Example (after training)
-
-
-```python
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from peft import PeftModel
-import torch
-
-model_name = "meta-llama/Llama-3.2-1B-Instruct"
-adapters_dir = "./llama-1b-imdb-lora-finetuned"
-device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-
-base = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.float32).to(device)
-model = PeftModel.from_pretrained(base, adapters_dir).eval()
-tok = AutoTokenizer.from_pretrained(adapters_dir)
-
-inputs = tok("This movie was absolutely", return_tensors="pt")
-outputs = model.generate(
-    inputs["input_ids"].to(device),
-    attention_mask=inputs["attention_mask"].to(device),
-    max_new_tokens=64, temperature=0.7, top_p=0.9, do_sample=True
-)
-print(tok.decode(outputs[0], skip_special_tokens=True))
-```
-
-**Example output:**
-```
-This movie was absolutely fantastic! The performances were top-notch and the story kept me engaged throughout.
-```
-
-
-## Merge Adapters (Optional, for Deployment)
-```python
-merged = model.merge_and_unload()
-merged_dir = "./llama-1b-imdb-lora-merged"
-merged.save_pretrained(merged_dir)
-tok.save_pretrained(merged_dir)
-```
-
-**Note:** Merged models are larger on disk; you can’t edit just the adapters after merging.
-
-
-## Tips for Apple MPS
-
-- Use FP32 on MPS during training for stability (fp16/bf16 may cause kernel issues).
-- If you hit OOM: set `per_device_train_batch_size=1`, increase `gradient_accumulation_steps`, reduce `max_length` (e.g., 512→256/384), and use lighter LoRA (`r=8`, `alpha=16`).
-- The first epoch may be slower due to kernel compilation; later epochs speed up.
-- Close heavy apps to free unified memory.
-
-
-## Troubleshooting & FAQ
-
-**Q: Training is slow or crashes on MPS.**
-A: Use FP32, reduce batch size, and close other apps. See Tips above.
-
-**Q: How do I use a different model or dataset?**
-A: Change `model_name` and dataset loading code in the notebook/script.
-
-**Q: Can I run this on Intel Macs or Windows?**
-A: MPS is only available on Apple Silicon. For other platforms, use CUDA or CPU.
+### Using the app
+1. **Setup** — pick a model + dataset, then apply LoRA
+2. **Training** — set hyperparameters and watch metrics stream live
+3. **Testing** — generate text from your fine-tuned model
+4. **Export** — save the adapter (~few MB) or a merged full model
 
 ---
 
-## Contributing
+## 🔧 Configuration
 
-Contributions are welcome! If you'd like to contribute:
+Presets and defaults live in one place — [`lora_studio/config.py`](lora_studio/config.py).
+Add a model or dataset preset, or change a default hyperparameter, with a
+single-line edit there.
 
-1. **Setup your development environment:**
-   ```bash
-   make prepare-env
-   ```
-   This will set up environment files and install git hooks for linting and testing.
+---
 
-2. **Make your changes** following the existing code style
+## 🧪 Development
 
-3. **Test your changes:**
-   ```bash
-   make lint  # Check code quality
-   make test  # Run tests (if available)
-   ```
+```bash
+make lint          # pylint gate (fails under 9.0)
+make prepare-env   # set up .env + install git hooks
+```
 
-4. **Submit a Pull Request** with a clear description of your changes
+- **CI:** every push/PR runs `pylint` via [GitHub Actions](.github/workflows/ci.yml).
+- **Pre-push hook:** runs the lint gate locally before each push.
 
-**Note:** The pre-push git hook will automatically run linting and tests before each push to ensure code quality.
+---
 
-Feel free to share what model/dataset you tuned and the results you observed!
+## 🍎 Apple MPS tips
 
+- Training uses **FP32** on MPS for stability (FP16 kernels can be flaky).
+- On OOM: set batch size to 1, raise gradient accumulation, lower max length,
+  and use a lighter LoRA (`r=8`, `alpha=16`).
+- The first epoch is slower (kernel compilation); later epochs speed up.
 
-## License
-Apache-2.0 License
+---
 
+## 🗺️ Roadmap
 
-## Acknowledgments
-- [Hugging Face Transformers](https://github.com/huggingface/transformers), [Datasets](https://github.com/huggingface/datasets), [Accelerate](https://github.com/huggingface/accelerate), [TRL](https://github.com/huggingface/trl)
-- [PEFT (LoRA)](https://github.com/huggingface/peft)
-- [Streamlit](https://streamlit.io/) for the interactive UI framework
-- [Meta (Llama models)](https://ai.meta.com/tools/llama/) and the open‑source community
+Tracked in [`docs/learning-notes/08-improvements-roadmap.md`](docs/learning-notes/08-improvements-roadmap.md):
+
+- [ ] Pluggable **MLX backend** alongside HuggingFace (native, faster on Apple Silicon)
+- [ ] Experiment tracking + run comparison
+- [ ] Unit tests for the `core` layer
+- [ ] Refreshed model presets (Qwen3, Gemma 3)
+
+---
+
+## 📄 License
+
+[MIT](LICENSE) © Asharam Khatik
+
+## 🙏 Acknowledgments
+
+Built on [Transformers](https://github.com/huggingface/transformers),
+[PEFT](https://github.com/huggingface/peft),
+[Datasets](https://github.com/huggingface/datasets),
+[TRL](https://github.com/huggingface/trl), and
+[Streamlit](https://streamlit.io/).

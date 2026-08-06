@@ -1,13 +1,11 @@
 """
-🚀 LoRA Fine-Tuning Interface
-User-friendly Streamlit app for fine-tuning LLMs with LoRA on Mac (MPS)
+🚀 LoRA Fine-Tuning Studio
+Streamlit app for fine-tuning LLMs with LoRA on Apple Silicon (MPS).
 """
 
 import streamlit as st
 
-# Frontend imports
-from frontend import (
-    load_css,
+from lora_studio.ui import (
     init_session_state,
     render_sidebar,
     render_setup_tab,
@@ -18,14 +16,13 @@ from frontend import (
 
 # Set page config
 st.set_page_config(
-    page_title="Just a Fine-Tuning Studio",
+    page_title="LoRA Fine-Tuning Studio",
     page_icon="🚀",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 # Initialize
-load_css()
 init_session_state()
 
 # =============================================================================
@@ -38,8 +35,8 @@ render_sidebar()
 # MAIN AREA
 # =============================================================================
 
-st.title("🚀 Just a Fine-Tuning Studio")
-st.subheader("Fine-tuning LLMs on Mac with LoRA and MPS")
+st.title("🚀 LoRA Fine-Tuning Studio")
+st.subheader("Fine-tuning LLMs on Apple Silicon with LoRA and MPS")
 
 # Tabs
 tab1, tab2, tab3, tab4 = st.tabs(["📋 Setup", "🎓 Training", "🧪 Testing", "💾 Export"])
@@ -59,6 +56,7 @@ with tab3:
 
 with tab4:
     render_export_tab()
+
 # =============================================================================
 # FOOTER
 # =============================================================================
@@ -67,7 +65,7 @@ st.markdown("---")
 st.markdown(
     """
     <div style='text-align: center; color: #666;'>
-        <p>🚀 Just a Fine-Tuning Studio | Made with ❤️ by <a href="https://justanotherai.company">Just Another AI Company</a></p>
+        <p>🚀 LoRA Fine-Tuning Studio | Built by Asharam Khatik</p>
         <p>Powered by 🤗 Transformers, PEFT, and Apple MPS</p>
     </div>
     """,

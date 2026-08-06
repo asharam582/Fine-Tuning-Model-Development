@@ -14,4 +14,4 @@ run:
 	streamlit run app.py --server.port 8501 --server.headless true
 
 lint:
-	pylint app --fail-under=9.0 --fail-on=E
+	pylint lora_studio app.py --fail-under=9.0 --fail-on=E

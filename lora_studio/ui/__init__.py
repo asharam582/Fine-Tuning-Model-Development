@@ -1,8 +1,8 @@
 """
-Frontend components for Just a Fine-Tuning Studio
+Streamlit UI layer: session state, sidebar, and the four workflow tabs.
 """
 
-from .config import load_css, init_session_state
+from .state import init_session_state
 from .sidebar import render_sidebar
 from .tabs import (
     render_setup_tab,
@@ -12,7 +12,6 @@ from .tabs import (
 )
 
 __all__ = [
-    "load_css",
     "init_session_state",
     "render_sidebar",
     "render_setup_tab",

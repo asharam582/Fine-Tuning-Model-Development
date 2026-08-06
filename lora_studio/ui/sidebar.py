@@ -4,7 +4,7 @@ Sidebar configuration UI components
 
 import streamlit as st
 import torch
-from backend import check_mps_availability
+from lora_studio.core import check_mps_availability
 
 
 def render_sidebar():

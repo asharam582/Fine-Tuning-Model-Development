@@ -6,6 +6,19 @@
 __pycache__*
 .pytest_cache
 
+# virtual environments
+.venv/
+venv/
+
+# packaging / build artifacts
+build/
+dist/
+*.egg-info/
+
+# fine-tuned model outputs (written to the repo root by the app)
+*-finetuned/
+*-merged/
+
 # Ignore all DS_Store files
 **/.DS_Store
 .coverage
