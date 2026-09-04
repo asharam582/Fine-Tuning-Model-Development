@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install linter
+        run: pip install pylint
+
+      # Third-party ML libs are declared in .pylintrc `ignored-modules`, so the
+      # lint job stays fast and does not need the full (multi-GB) ML stack.
+      - name: Lint
+        run: pylint lora_studio app.py --fail-under=9.0 --fail-on=E

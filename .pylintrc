@@ -21,6 +21,9 @@ good-names=i,j,k,ex,Run,_
 
 [TYPECHECK]
 generated-members=numpy.*,torch.*,cv2.*
+# Third-party ML libs are treated as external so linting/CI does not require
+# the full (multi-GB) stack to be installed.
+ignored-modules=torch,torchvision,torchaudio,transformers,peft,datasets,trl,accelerate,streamlit,plotly,scipy
 
 [LOGGING]
 logging-modules=logging
