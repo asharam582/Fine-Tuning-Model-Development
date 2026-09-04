@@ -25,13 +25,23 @@ dependencies = [
     "matplotlib",
     "python-dotenv",
     "watchdog",
+    "fastapi",
+    "uvicorn[standard]",
+    "websockets",
 ]
 
 [project.optional-dependencies]
 dev = ["pylint", "black", "ipykernel"]
 
 [tool.setuptools]
-packages = ["lora_studio", "lora_studio.core", "lora_studio.ui", "lora_studio.ui.tabs"]
+packages = [
+    "lora_studio",
+    "lora_studio.core",
+    "lora_studio.ui",
+    "lora_studio.ui.tabs",
+    "lora_studio.api",
+    "lora_studio.api.routes",
+]
 
 [tool.black]
 line-length = 88

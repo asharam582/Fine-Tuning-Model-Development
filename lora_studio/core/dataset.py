@@ -27,8 +27,13 @@ def prepare_dataset(
     Returns:
         Tuple of (train_dataset, eval_dataset, total_samples)
     """
-    # Load dataset
-    dataset = load_dataset(ds_name, split=f"train[:{n_samples}]")
+    # Load the full train split, then SHUFFLE before slicing. Many datasets
+    # (e.g. IMDB) are ordered by label, so a raw ``train[:n]`` slice would be
+    # class-imbalanced (all-negative for IMDB's first 12,500 rows). Shuffling
+    # with a fixed seed keeps the sample balanced AND reproducible.
+    full_dataset = load_dataset(ds_name, split="train")
+    take = min(n_samples, len(full_dataset))
+    dataset = full_dataset.shuffle(seed=42).select(range(take))
 
     # Fail early with a clear message if the text column is missing
     if hasattr(dataset, "column_names") and text_column not in dataset.column_names:
@@ -74,4 +79,4 @@ def prepare_dataset(
             test_size=0.1, seed=42
         )  # type: ignore
 
-    return split_ds["train"], split_ds["test"], n_samples  # type: ignore
+    return split_ds["train"], split_ds["test"], take  # type: ignore

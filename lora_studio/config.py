@@ -14,7 +14,13 @@ MODEL_PRESETS = [
 ]
 
 # Datasets that load by name and expose a "text" column out of the box.
-DATASET_PRESETS = ["imdb", "ag_news", "rotten_tomatoes"]
+# NOTE: datasets>=5 requires namespaced ids ("namespace/name"); the legacy bare
+# aliases ("imdb", "ag_news", ...) no longer resolve and raise HfUriError.
+DATASET_PRESETS = [
+    "stanfordnlp/imdb",
+    "fancyzhx/ag_news",
+    "cornell-movie-review-data/rotten_tomatoes",
+]
 DEFAULT_TEXT_COLUMN = "text"
 
 # --- Dataset defaults --------------------------------------------------------

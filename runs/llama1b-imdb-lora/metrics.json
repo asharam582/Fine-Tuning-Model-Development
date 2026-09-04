@@ -1,0 +1,189 @@
+{
+  "timestamp": "2026-09-02T17:58:28.044624+00:00",
+  "args": {
+    "model": "meta-llama/Llama-3.2-1B-Instruct",
+    "dataset": "stanfordnlp/imdb",
+    "text_column": "text",
+    "output": "llama1b-imdb-lora",
+    "samples": 500,
+    "max_length": 256,
+    "epochs": 1,
+    "batch_size": 1,
+    "grad_accum": 8,
+    "lr": 0.0002,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "smoke": false,
+    "seed": 42
+  },
+  "device": "mps",
+  "total_params": 1235814400,
+  "trainable_params": 11272192,
+  "trainable_pct": 0.9121266105978373,
+  "max_steps": 57,
+  "final_train_loss": 3.1846200942993166,
+  "final_eval_loss": 3.2075507640838623,
+  "gap": 0.02293066978454572,
+  "verdict": "healthy - no significant overfitting",
+  "train_runtime_s": 475.4336,
+  "adapter_mb": 59.45101547241211,
+  "log_history": [
+    {
+      "loss": 3.399525833129883,
+      "grad_norm": 1.000382900238037,
+      "learning_rate": 0.00016,
+      "epoch": 0.08888888888888889,
+      "step": 5
+    },
+    {
+      "loss": 3.3316490173339846,
+      "grad_norm": 0.8974703550338745,
+      "learning_rate": 0.00018461538461538463,
+      "epoch": 0.17777777777777778,
+      "step": 10
+    },
+    {
+      "eval_loss": 3.286935329437256,
+      "eval_runtime": 13.0609,
+      "eval_samples_per_second": 3.828,
+      "eval_steps_per_second": 3.828,
+      "epoch": 0.19555555555555557,
+      "step": 11
+    },
+    {
+      "loss": 3.429726409912109,
+      "grad_norm": 0.8585680723190308,
+      "learning_rate": 0.0001653846153846154,
+      "epoch": 0.26666666666666666,
+      "step": 15
+    },
+    {
+      "loss": 3.117323875427246,
+      "grad_norm": 0.827182948589325,
+      "learning_rate": 0.00014615384615384615,
+      "epoch": 0.35555555555555557,
+      "step": 20
+    },
+    {
+      "eval_loss": 3.2392334938049316,
+      "eval_runtime": 13.1424,
+      "eval_samples_per_second": 3.804,
+      "eval_steps_per_second": 3.804,
+      "epoch": 0.39111111111111113,
+      "step": 22
+    },
+    {
+      "loss": 3.211802291870117,
+      "grad_norm": 1.0231715440750122,
+      "learning_rate": 0.00012692307692307693,
+      "epoch": 0.4444444444444444,
+      "step": 25
+    },
+    {
+      "loss": 3.190321159362793,
+      "grad_norm": 0.9274433255195618,
+      "learning_rate": 0.0001076923076923077,
+      "epoch": 0.5333333333333333,
+      "step": 30
+    },
+    {
+      "eval_loss": 3.221794843673706,
+      "eval_runtime": 13.5628,
+      "eval_samples_per_second": 3.687,
+      "eval_steps_per_second": 3.687,
+      "epoch": 0.5866666666666667,
+      "step": 33
+    },
+    {
+      "loss": 3.2640670776367187,
+      "grad_norm": 0.8909263014793396,
+      "learning_rate": 8.846153846153847e-05,
+      "epoch": 0.6222222222222222,
+      "step": 35
+    },
+    {
+      "loss": 3.245585632324219,
+      "grad_norm": 0.9456611275672913,
+      "learning_rate": 6.923076923076924e-05,
+      "epoch": 0.7111111111111111,
+      "step": 40
+    },
+    {
+      "eval_loss": 3.2117879390716553,
+      "eval_runtime": 15.5139,
+      "eval_samples_per_second": 3.223,
+      "eval_steps_per_second": 3.223,
+      "epoch": 0.7822222222222223,
+      "step": 44
+    },
+    {
+      "loss": 3.0402650833129883,
+      "grad_norm": 0.9711694121360779,
+      "learning_rate": 5e-05,
+      "epoch": 0.8,
+      "step": 45
+    },
+    {
+      "loss": 3.2228492736816405,
+      "grad_norm": 1.023897647857666,
+      "learning_rate": 3.0769230769230774e-05,
+      "epoch": 0.8888888888888888,
+      "step": 50
+    },
+    {
+      "loss": 3.1846200942993166,
+      "grad_norm": 0.9451228976249695,
+      "learning_rate": 1.153846153846154e-05,
+      "epoch": 0.9777777777777777,
+      "step": 55
+    },
+    {
+      "eval_loss": 3.2077512741088867,
+      "eval_runtime": 12.8666,
+      "eval_samples_per_second": 3.886,
+      "eval_steps_per_second": 3.886,
+      "epoch": 0.9777777777777777,
+      "step": 55
+    },
+    {
+      "eval_loss": 3.2075507640838623,
+      "eval_runtime": 16.6628,
+      "eval_samples_per_second": 3.001,
+      "eval_steps_per_second": 3.001,
+      "epoch": 1.0,
+      "step": 57
+    },
+    {
+      "train_runtime": 475.4336,
+      "train_samples_per_second": 0.947,
+      "train_steps_per_second": 0.12,
+      "total_flos": 680429931724800.0,
+      "train_loss": 3.2381015409503067,
+      "epoch": 1.0,
+      "step": 57
+    },
+    {
+      "eval_loss": 3.2075507640838623,
+      "eval_runtime": 12.588,
+      "eval_samples_per_second": 3.972,
+      "eval_steps_per_second": 3.972,
+      "epoch": 1.0,
+      "step": 57
+    }
+  ],
+  "generations": {
+    "This movie was absolutely": {
+      "baseline": "This movie was absolutely wonderful! The special effects were incredible, the storyline was engaging and suspenseful, and the charactersbson all felt so real. I especially loved the chemistry between the leads - it made the whole experience feel like a natural, organic part of the story.\n\nI also appreciated how the film explored themes that are often overlooked in mainstream media: the power of relationships, the importance of empathy, and the human cost of war. It's easy to get caught up in action-packed blockbusters or superhero movies, but",
+      "after": "This movie was absolutely amazing! The story is so good, it's not even about a romance. It is like this: there are three groups of people who were part of the same group of friends that had been together since childhood. They all ended up with different lives and paths in life, but they still keep in touch because they have something special to share. One of them has grown into an actor; one has become a successful business person; and the third one is now a teacher at a high school. All"
+    },
+    "The plot was": {
+      "baseline": "The plot was fairly straightforward, but the characters were not well-developed. The main character was a bit of a blank slate and lacked any real depth or motivation.\nThe supporting cast was also somewhat one-dimensional, with little to no distinct personality or backstory. This made it difficult to become emotionally invested in their stories.\n\nOne aspect that did stand out was the pacing, which was generally fast-moving and engaging. However, there were some areas where the tension was somewhat lacking, particularly towards the end of the story.\n\nOverall",
+      "after": "The plot was so thin, I almost forgot to watch it. The acting was very good, though.<br /><br />I think this is one of the most poorly made movies that I have ever seen. It has nothing to do with acting or story writing - and yet it seems like they were trying to make a movie for everyone. There are too many characters in the story and there's just not enough action or excitement. You'll go through the entire movie without initiating any sense of curiosity whatsoever.<br"
+    },
+    "I really enjoyed": {
+      "baseline": "I really enjoyed the show \"The Office\" and the character of Dwight Schrute. I'm looking for a new TV show to watch, and I've heard that \"Schitt's Creek\" has received great reviews from critics and audiences alike.\n\nBut what sets \"Schitt's Creek\" apart from other sitcoms? Here are some key elements that make it stand out:\n\n* **Witty dialogue**: The show is known for its clever, fast-paced humor, often with a lot of wordplay and witty",
+      "after": "I really enjoyed this movie, the only thing that could make it even better is a sequel. I was a bit disappointed to see that there isn't one in the works. But let's not dwell on that too much. The first half of the movie is really good, and the acting is great as well. It's like you're watching a great big-budget production, but with a lot more heart. You can tell that the cast has been together for a long time and they have a chemistry. But what"
+    }
+  }
+}

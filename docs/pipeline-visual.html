@@ -1,0 +1,309 @@
+<title>LoRA Fine-Tuning Pipeline — Apple Silicon</title>
+<style>
+  /* ---- Tokens: light (bare :root) ---- */
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --panel-2: #eef1f5;
+    --ink: #14181f;
+    --ink-soft: #4a5361;
+    --ink-faint: #79828f;
+    --line: #d9dee6;
+    --line-strong: #c2c9d4;
+    /* semantic: frozen = cool steel, trainable = warm amber */
+    --frozen: #2f6fb0;
+    --frozen-bg: #e6eff8;
+    --trainable: #c9781a;
+    --trainable-bg: #fbeeda;
+    --good: #2f8f5b;
+    --warn: #b9861f;
+    --bad: #c0492f;
+    --accent: #2f6fb0;
+    --shadow: 0 1px 2px rgba(20,24,31,.06), 0 8px 24px rgba(20,24,31,.06);
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1116;
+      --panel: #161b22;
+      --panel-2: #1c232c;
+      --ink: #e8ecf1;
+      --ink-soft: #aeb7c2;
+      --ink-faint: #7c8896;
+      --line: #262d37;
+      --line-strong: #333c48;
+      --frozen: #6fb0ee;
+      --frozen-bg: #14293d;
+      --trainable: #f0a94e;
+      --trainable-bg: #35260f;
+      --good: #5fce93;
+      --warn: #e0b95a;
+      --bad: #f0836a;
+      --accent: #6fb0ee;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel-2: #1c232c;
+    --ink: #e8ecf1;
+    --ink-soft: #aeb7c2;
+    --ink-faint: #7c8896;
+    --line: #262d37;
+    --line-strong: #333c48;
+    --frozen: #6fb0ee;
+    --frozen-bg: #14293d;
+    --trainable: #f0a94e;
+    --trainable-bg: #35260f;
+    --good: #5fce93;
+    --warn: #e0b95a;
+    --bad: #f0836a;
+    --accent: #6fb0ee;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 40px) 80px; }
+
+  /* ---- Header ---- */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 44px); line-height: 1.08; margin: 0 0 14px;
+    letter-spacing: -.02em; text-wrap: balance; font-weight: 680;
+  }
+  .lede { font-size: clamp(15px, 2vw, 18px); color: var(--ink-soft); max-width: 62ch; margin: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 22px 0 0; font-size: 13.5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-family: var(--mono); }
+  .dot { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .dot.frozen { background: var(--frozen); }
+  .dot.trainable { background: var(--trainable); }
+
+  .rule { height: 1px; background: var(--line); border: 0; margin: 34px 0; }
+
+  /* ---- Pipeline ---- */
+  .pipeline { display: flex; flex-direction: column; gap: 0; }
+  .stage {
+    position: relative;
+    display: grid; grid-template-columns: 60px 1fr; gap: 18px;
+    padding: 22px 0;
+  }
+  .stage:not(:last-child)::after {
+    content: ""; position: absolute; left: 29px; top: 62px; bottom: -10px;
+    width: 2px; background: linear-gradient(var(--line-strong), var(--line));
+  }
+  .num {
+    width: 60px; height: 60px; border-radius: 14px; flex: none;
+    display: grid; place-items: center; z-index: 1;
+    background: var(--panel); border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow);
+    font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--accent);
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: 18px; margin: 0 0 3px; letter-spacing: -.01em;
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  }
+  .file {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-faint);
+    background: var(--panel-2); padding: 2px 7px; border-radius: 5px; font-weight: 500;
+  }
+  .card p { margin: 8px 0 0; color: var(--ink-soft); font-size: 14.5px; }
+  .card p.tight { margin-top: 4px; }
+  code, .k { font-family: var(--mono); font-size: .9em; }
+  .k { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; padding: 4px 9px; border-radius: 6px;
+    border: 1px solid var(--line-strong); color: var(--ink-soft); background: var(--panel-2);
+  }
+  .chip b { color: var(--ink); font-weight: 600; }
+
+  /* ---- The LoRA math block (the hero of the page) ---- */
+  .math {
+    margin-top: 14px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line-strong);
+  }
+  .math-head {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+    padding: 8px 14px; background: var(--panel-2); color: var(--ink-faint);
+    border-bottom: 1px solid var(--line);
+  }
+  .math-body {
+    padding: 20px 16px; display: flex; align-items: center; justify-content: center;
+    gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: clamp(15px,2.4vw,19px);
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  }
+  .term { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+  .box {
+    padding: 8px 14px; border-radius: 8px; font-weight: 600; white-space: nowrap;
+    border: 1.5px solid;
+  }
+  .box.frozen { background: var(--frozen-bg); border-color: var(--frozen); color: var(--frozen); }
+  .box.trainable { background: var(--trainable-bg); border-color: var(--trainable); color: var(--trainable); }
+  .tag { font-size: 11px; font-family: var(--mono); color: var(--ink-faint); letter-spacing: .03em; }
+  .op { font-size: 22px; color: var(--ink-faint); font-weight: 400; }
+
+  /* ---- Loss verdict table ---- */
+  .verdict { margin-top: 14px; border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  .verdict td { padding: 7px 10px; border-top: 1px solid var(--line); font-family: var(--mono); }
+  .verdict tr:first-child td { border-top: 0; }
+  .badge { font-weight: 700; }
+  .badge.good { color: var(--good); } .badge.warn { color: var(--warn); } .badge.bad { color: var(--bad); }
+
+  /* ---- Callout ---- */
+  .callout {
+    margin: 34px 0 0; padding: 20px 22px; border-radius: 14px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-left: 4px solid var(--accent); box-shadow: var(--shadow);
+  }
+  .callout .eyebrow { margin-bottom: 8px; color: var(--accent); }
+  .callout p { margin: 0; font-size: 15.5px; color: var(--ink); line-height: 1.6; }
+
+  .note { font-size: 12.5px; color: var(--ink-faint); font-family: var(--mono); margin-top: 10px; }
+
+  @media (max-width: 560px) {
+    .stage { grid-template-columns: 44px 1fr; gap: 12px; }
+    .num { width: 44px; height: 44px; font-size: 17px; border-radius: 11px; }
+    .stage:not(:last-child)::after { left: 21px; top: 48px; }
+  }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Learning map · M5 · MPS · LoRA</p>
+  <h1>How a frozen LLM becomes a fine-tuned one</h1>
+  <p class="lede">Six stages, traced through the actual <span class="k">lora_studio</span> code. The one idea to hold onto: the big model stays <strong style="color:var(--frozen)">frozen</strong>; only tiny <strong style="color:var(--trainable)">trainable</strong> adapters learn.</p>
+  <div class="legend">
+    <span><i class="dot frozen"></i>frozen — never updated (~99% of params)</span>
+    <span><i class="dot trainable"></i>trainable — LoRA adapters (~1%)</span>
+  </div>
+
+  <hr class="rule" />
+
+  <div class="pipeline">
+
+    <!-- 1 -->
+    <div class="stage">
+      <div class="num">1</div>
+      <div class="card">
+        <h2>Pick the device <span class="file">core/model.py</span></h2>
+        <p class="tight">Choose Apple's GPU backend <span class="k">MPS</span> — the Mac's answer to NVIDIA CUDA. Your M5's 10-core GPU runs the matrix math.</p>
+        <div class="chips">
+          <span class="chip"><b>MPS</b> = Metal Performance Shaders</span>
+          <span class="chip">Neural Engine <b>not</b> used for training</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="stage">
+      <div class="num">2</div>
+      <div class="card">
+        <h2>Load model + tokenizer <span class="file">core/model.py</span></h2>
+        <p class="tight">Pull the pre-trained weights and the text↔token translator. Two Mac-specific details:</p>
+        <div class="chips">
+          <span class="chip"><b>float32</b> on MPS (fp16 crashes)</span>
+          <span class="chip">pad_token → <b>eos_token</b></span>
+        </div>
+        <p class="note">// fp16 only on CUDA; MPS half-precision kernels are unstable → NaNs</p>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="stage">
+      <div class="num">3</div>
+      <div class="card">
+        <h2>Tokenize + split the data <span class="file">core/dataset.py</span></h2>
+        <p class="tight">Turn raw text into fixed-length token IDs, then hold back 10% the model never trains on — the <em>eval</em> set that later reveals overfitting.</p>
+        <div class="chips">
+          <span class="chip">max_length <b>512</b>, pad + truncate</span>
+          <span class="chip">split <b>90 / 10</b>, seed 42</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="stage">
+      <div class="num">4</div>
+      <div class="card">
+        <h2>Inject LoRA adapters <span class="file">core/lora.py</span></h2>
+        <p class="tight">Freeze every original weight <b>W</b>. Beside each attention/MLP linear layer, add two skinny matrices <b>A</b> and <b>B</b>. Only these learn.</p>
+
+        <div class="math">
+          <div class="math-head">output of one layer</div>
+          <div class="math-body">
+            <span class="term"><span class="box frozen">W · x</span><span class="tag">frozen · 2048×2048</span></span>
+            <span class="op">+</span>
+            <span class="term"><span class="box trainable">B · A · x</span><span class="tag">trainable · 2048×16 · 16×2048</span></span>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">rank <b>r = 16</b></span>
+          <span class="chip">alpha <b>32</b> → scale ×2</span>
+          <span class="chip">dropout <b>0.05</b></span>
+          <span class="chip">~<b>64×</b> fewer numbers per layer</span>
+        </div>
+        <p class="note">// trainable params drop ~100–1000× → adapter saves as a few MB, not GB</p>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="stage">
+      <div class="num">5</div>
+      <div class="card">
+        <h2>Train the loop <span class="file">core/training.py</span></h2>
+        <p class="tight">Standard next-token prediction. Two tricks make a 1B model fit in 16 GB unified memory:</p>
+        <div class="chips">
+          <span class="chip"><b>grad accumulation</b> 4×4 → batch of 16 at batch-of-4 memory</span>
+          <span class="chip"><b>grad checkpointing</b> recompute vs store activations</span>
+        </div>
+        <p style="margin-top:14px">Watch the two loss curves. The gap between them is the overfitting signal:</p>
+        <table class="verdict">
+          <tr><td>eval − train &lt; 0.1</td><td><span class="badge good">✓ healthy</span> — generalizing</td></tr>
+          <tr><td>&lt; 0.3</td><td><span class="badge warn">△ slight</span> — acceptable</td></tr>
+          <tr><td>≥ 0.3</td><td><span class="badge bad">✕ overfitting</span> — fewer epochs / more dropout</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="stage">
+      <div class="num">6</div>
+      <div class="card">
+        <h2>Save · test · merge <span class="file">ui/tabs/export.py</span></h2>
+        <p class="tight">Ship the tiny adapter, or fold it into the base for one self-contained model.</p>
+        <div class="chips">
+          <span class="chip"><b>Adapter</b> — few MB · editable · composable</span>
+          <span class="chip"><b>Merged</b> — full GB · baked in · deployable</span>
+        </div>
+        <p class="note">// merge computes W + (alpha/r)·B·A, then drops the adapter structure</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    <p class="eyebrow">Say it in one breath</p>
+    <p>Load a pre-trained model in FP32 on Apple's MPS GPU. Tokenize a data slice, hold out 10% for eval. Freeze the model and inject low-rank LoRA adapters so only ~1% of parameters train. Run next-token prediction with gradient accumulation and checkpointing to fit 16 GB, watching train-vs-eval loss for overfitting. Save the few-MB adapter — merge only to deploy.</p>
+  </div>
+
+  <p class="note" style="margin-top:22px">Companion to <b>docs/PIPELINE.md</b> (code-linked deep dive) and <b>LEARNING_LOG.md</b> (running journal).</p>
+</div>

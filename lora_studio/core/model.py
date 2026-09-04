@@ -57,11 +57,17 @@ def load_model_and_tokenizer(
     # Load model. MPS/CPU are unstable in fp16 (kernel issues), so use fp32
     # there for training stability; keep fp16 only on CUDA where it's safe.
     load_dtype = torch.float16 if target_device.type == "cuda" else torch.float32
+
+    # NOTE: do NOT pass device_map={"": mps}. In current transformers, loading
+    # weights straight onto MPS via device_map segfaults inside the threaded
+    # tensor materialization (SIGSEGV during from_pretrained). Loading on CPU
+    # and then moving the assembled model with .to() is stable. A single device
+    # never needs device_map (that's for multi-GPU sharding) anyway.
     loaded_model = AutoModelForCausalLM.from_pretrained(
         model_id,
         torch_dtype=load_dtype,
-        device_map={"": target_device},
         trust_remote_code=True,
     )
+    loaded_model = loaded_model.to(target_device)
 
     return loaded_model, loaded_tokenizer
